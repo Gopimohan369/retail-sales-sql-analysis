@@ -1,175 +1,287 @@
-# Retail Sales Analysis Through SQL
+# Retail Sales Analysis Using SQL
 
-Project Overview
+A data analysis project using **PostgreSQL** to explore retail transactions, analyze customer purchasing behavior, and identify sales trends through SQL queries.
 
-## Retail Sales SQL Analysis Project
-This project showcases my SQL learning journey through the analysis of a retail sales dataset. The goal was to strengthen my understanding of SQL by performing data exploration, data cleaning, aggregation, and business-oriented analysis using real-world scenarios.
+## Project Overview
 
-Using a retail sales dataset and a collection of business questions, I applied SQL techniques to explore sales performance, customer behavior, and product trends. Through this project, I practiced key SQL concepts including filtering, aggregation, grouping, joins, window functions, Common Table Expressions (CTEs), and ranking functions.
+This project focuses on analyzing retail sales data to answer business-oriented questions and extract meaningful insights.
 
-This project represents my practical application of SQL skills and my progress toward becoming a data analyst/data scientist.
+Using SQL, I performed data exploration, data cleaning, aggregation, and time-based analysis to understand sales performance across different product categories, customer demographics, and purchasing periods.
 
-> **Note:** The dataset and practice questions used in this project were provided by Zero Analyst. Full acknowledgment is provided in the Acknowledgments section below.
-
-
+The project demonstrates practical SQL skills, including filtering, grouping, aggregate functions, Common Table Expressions (CTEs), subqueries, and window functions.
 
 ## Objectives
 
-* Develop practical SQL skills by working with a retail sales dataset and solving real-world business problems.
-* Perform data exploration and validation to better understand the structure, quality, and characteristics of the dataset.
-* Apply SQL concepts such as filtering, aggregation, grouping, sorting, subqueries, Common Table Expressions (CTEs), and window functions.
-* Analyze sales performance across different time periods, product categories, and customer segments.
-* Extract meaningful business insights from retail transaction data using SQL queries.
-* Strengthen problem-solving abilities by answering analytical questions commonly encountered in data analyst roles.
-* Build a portfolio-ready project that demonstrates proficiency in SQL and data analysis techniques.
+- Explore and understand retail transaction data.
+- Identify and handle missing values.
+- Analyze sales performance across product categories.
+- Examine customer purchasing patterns and spending behavior.
+- Identify top customers based on total sales.
+- Analyze monthly sales trends and high-performing months.
+- Understand customer purchasing activity across different time periods.
+- Apply SQL concepts to solve practical business questions.
 
-1. Database Setup
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| PostgreSQL | Database management and querying |
+| SQL | Data exploration and analysis |
+| CSV | Dataset storage and import |
+
+## Dataset Description
+
+The project uses a retail sales dataset containing approximately 2,000 transaction records.
+
+The dataset includes the following fields:
+
+| Column | Description |
+|---|---|
+| transactions_id | Unique transaction identifier |
+| sale_date | Date of transaction |
+| sale_time | Time of transaction |
+| customer_id | Customer identifier |
+| gender | Customer gender |
+| age | Customer age |
+| category | Product category |
+| quantity | Quantity purchased |
+| price_per_unit | Price per unit |
+| cogs | Cost of goods sold |
+| total_sale | Total transaction amount |
+
+**Note:** The supplied CSV has a column named `quantiy` (a spelling variation). Map or rename it to `quantity` when importing into the PostgreSQL table.
+
+## Project Structure
+
+```text
+retail-sales-sql-analysis/
+│
+├── README.md
+├── postgres.session.sql
+├── SQL - Retail Sales Analysis_utf.csv
+└── .gitignore
+```
+
+## Database Setup
+
+Create a database in PostgreSQL and execute the following SQL statement to create the retail sales table.
+
 ```sql
-create table retail_sales
+CREATE TABLE retail_sales
 (
     transactions_id INT PRIMARY KEY,
-    sale_date DATE,	
+    sale_date DATE,
     sale_time TIME,
-    customer_id INT,	
+    customer_id INT,
     gender VARCHAR(10),
     age INT,
     category VARCHAR(35),
     quantity INT,
-    price_per_unit FLOAT,	
+    price_per_unit FLOAT,
     cogs FLOAT,
     total_sale FLOAT
 );
 ```
-2. Data Exploration & Cleaning
-Analyzing the whole database and dropping column and rows with NULL values. 
-```sql
-select * from retail_sales;
-```
-```sql
-select * from retail_sales
-where 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
-```
-```sql
-delete from retail_sales
-where 
-    sale_date IS NULL OR sale_time IS NULL OR customer_id IS NULL OR 
-    gender IS NULL OR age IS NULL OR category IS NULL OR 
-    quantity IS NULL OR price_per_unit IS NULL OR cogs IS NULL;
-```  
-3. Data Analysis & Findings
 
-The following SQL queries were developed to answer specific business questions:
+Import the supplied CSV file into the `retail_sales` table using pgAdmin or PostgreSQL's import functionality.
 
-1.Write a SQL query to retrieve all columns for sales made on '2022-11-05:
+Ensure that the CSV's `quantiy` column is mapped to the table's `quantity` column.
+
+## Analysis Performed
+
+### 1. Data Exploration
+
+Explored the dataset to understand its structure and transaction records.
+
 ```sql
-select  * from retail_sales where sale_date = '2022-11-05';
+SELECT * FROM retail_sales;
 ```
-2.Write a SQL query to retrieve all transactions where the category is 'Clothing' and the quantity sold is more than 4 in the month of Nov-2022:
+
+Examined the total number of transactions, unique customers, and product categories.
+
 ```sql
-select * from retail_sales where category = 'Clothing' and quantity >= 4 and sale_date between '2022-11-01' and '2022-11-30';
+SELECT COUNT(*) AS total_sales
+FROM retail_sales;
+
+SELECT COUNT(DISTINCT customer_id) AS total_customers
+FROM retail_sales;
+
+SELECT COUNT(DISTINCT category) AS total_categories
+FROM retail_sales;
 ```
-3.Write a SQL query to calculate the total sales (total_sale) for each category.:
+
+### 2. Data Cleaning
+
+Identified records containing missing values across important columns.
+
 ```sql
-select sum(total_sale) as total_sales_amount, category from retail_sales group by category; 
+SELECT *
+FROM retail_sales
+WHERE
+    sale_date IS NULL
+    OR sale_time IS NULL
+    OR customer_id IS NULL
+    OR gender IS NULL
+    OR age IS NULL
+    OR category IS NULL
+    OR quantity IS NULL
+    OR price_per_unit IS NULL
+    OR cogs IS NULL;
 ```
-4.Write a SQL query to find the average age of customers who purchased items from the 'Beauty' category.:
+
+The project also includes a DELETE query to remove records with missing values. Review the affected records before executing destructive operations.
+
+### 3. Sales Analysis
+
+Analyzed sales performance across product categories using aggregate functions.
+
 ```sql
-select round(avg(age), 2) as average_age from retail_sales where category = 'Beauty';
+SELECT
+    category,
+    SUM(total_sale) AS total_sales_amount
+FROM retail_sales
+GROUP BY category;
 ```
-5.Write a SQL query to find all transactions where the total_sale is greater than 1000.:
+
+Retrieved transactions above a specified sales value.
+
 ```sql
-select * from rettail_sales where total_sale > 1000;
+SELECT *
+FROM retail_sales
+WHERE total_sale > 1000;
 ```
-6.Write a SQL query to find the total number of transactions (transaction_id) made by each gender in each category.:
+
+### 4. Customer Analysis
+
+Analyzed transaction counts by gender and product category.
+
 ```sql
-select count(transactions_id) as total_transaction, category, gender from retail_sales group by gender, category ;
+SELECT
+    gender,
+    category,
+    COUNT(transactions_id) AS total_transactions
+FROM retail_sales
+GROUP BY gender, category;
 ```
-7.Write a SQL query to calculate the average sale for each month. Find out best selling month in each year:
+
+Identified the top five customers based on total spending.
+
 ```sql
-select year, month, avg_sale
-from 
-(    
-    select 
-        extract(year from sale_date) as year,
-        extract(month from sale_date) as month,
-        avg(total_sale) as avg_sale,
-        rank() over(partition by extract(year from sale_date) 
-                    order by avg(total_sale) desc) as rank
-    from retail_sales
-    group by 1, 2
-) as ranked_sales
-where rank = 1;
+SELECT
+    customer_id,
+    SUM(total_sale) AS total_spending
+FROM retail_sales
+GROUP BY customer_id
+ORDER BY total_spending DESC
+LIMIT 5;
 ```
-8.Write a SQL query to find the top 5 customers based on the highest total sales:
+
+Analyzed unique customers and quantities across product categories.
+
 ```sql
-select customer_id, sum(total_sale) as total_sale from retail_sales group by customer_id order by total_sale desc limit 5;
+SELECT
+    category,
+    COUNT(DISTINCT customer_id) AS unique_customers,
+    SUM(quantity) AS total_quantity
+FROM retail_sales
+GROUP BY category;
 ```
-9.Write a SQL query to find the number of unique customers who purchased items from each category.:
+
+### 5. Time-Based Analysis
+
+Calculated average sales for each month and identified the highest-average-sales month in each year using the RANK() window function.
+
 ```sql
-select count(distinct customer_id) as customers, count(quantity) as total_quantity, category from retail_sales group by category;
-```
-10.Write a SQL query to create each shift and number of orders (Example Morning <12, Afternoon Between 12 & 17, Evening >17):
-```sql
-with hour_based_sales
-as
+SELECT year, month, avg_sale
+FROM
 (
-select *,
-    case
-        when extract(hour from sale_time) < 12 then 'Morning'
-        when extract(hour from sale_time) between 12 and 17 then 'Afternoon'
-        else 'Evening'
-    end as shift
-from retail_sales
-)
-
-select shift,count(*) as total_orders from hour_based_sales group by shift;
+    SELECT
+        EXTRACT(YEAR FROM sale_date) AS year,
+        EXTRACT(MONTH FROM sale_date) AS month,
+        AVG(total_sale) AS avg_sale,
+        RANK() OVER (
+            PARTITION BY EXTRACT(YEAR FROM sale_date)
+            ORDER BY AVG(total_sale) DESC
+        ) AS rank
+    FROM retail_sales
+    GROUP BY 1, 2
+) AS ranked_sales
+WHERE rank = 1;
 ```
 
-## Findings
+Categorized transactions into Morning, Afternoon, and Evening shifts using a Common Table Expression (CTE).
 
-* Successfully explored and analyzed retail sales data using SQL queries.
-* Identified sales patterns across different product categories and customer demographics.
-* Analyzed monthly sales performance to determine high-performing periods and seasonal trends.
-* Used aggregation and ranking functions to identify top customers and best-performing sales periods.
-* Applied SQL techniques such as filtering, grouping, window functions, and Common Table Expressions (CTEs) to solve business-focused analytical questions.
-* Gained practical experience in transforming raw transactional data into meaningful business insights.
+```sql
+WITH hour_based_sales AS
+(
+    SELECT *,
+        CASE
+            WHEN EXTRACT(HOUR FROM sale_time) < 12
+                THEN 'Morning'
+            WHEN EXTRACT(HOUR FROM sale_time) BETWEEN 12 AND 17
+                THEN 'Afternoon'
+            ELSE 'Evening'
+        END AS shift
+    FROM retail_sales
+)
+SELECT
+    shift,
+    COUNT(*) AS total_orders
+FROM hour_based_sales
+GROUP BY shift;
+```
 
-## Reports
+## Key SQL Concepts Demonstrated
 
-### Sales Performance Analysis
+- SELECT, WHERE, ORDER BY
+- GROUP BY and HAVING
+- Aggregate functions: SUM(), AVG(), COUNT()
+- DISTINCT and filtering
+- Subqueries
+- Common Table Expressions (CTEs)
+- CASE statements
+- Window functions: RANK()
+- Date and time extraction using EXTRACT()
+- Customer and category-level analysis
 
-* Evaluated sales activity across different categories and time periods.
-* Analyzed average sales, transaction counts, and category-level performance.
+## Key Findings and Analysis Areas
 
-### Customer Analysis
+The analysis focuses on:
 
-* Examined customer purchasing behavior and spending patterns.
-* Identified high-value customers and customer distribution across categories.
+- Category-wise sales performance.
+- Customer purchasing patterns across different product categories.
+- Identification of high-spending customers.
+- Monthly average sales comparisons.
+- Best-performing months within each year.
+- Distribution of transactions across Morning, Afternoon, and Evening shifts.
 
-### Time-Based Analysis
+These queries provide a foundation for understanding retail sales patterns and customer behavior.
 
-* Investigated sales trends by month and sales shifts (Morning, Afternoon, and Evening).
-* Compared performance across different periods to identify patterns in customer activity.
+## How to Run the Project
+
+1. Install PostgreSQL.
+2. Create a database for the retail sales analysis.
+3. Create the `retail_sales` table using the SQL schema provided above.
+4. Import the supplied CSV dataset, mapping `quantiy` to `quantity`.
+5. Open `postgres.session.sql` in pgAdmin or another PostgreSQL SQL editor.
+6. Execute the queries individually to explore the data and reproduce the analysis.
 
 ## Conclusion
 
-This project allowed me to apply core SQL concepts in a practical business scenario using retail sales data. Throughout the analysis, I strengthened my understanding of data exploration, aggregation, filtering, window functions, and Common Table Expressions (CTEs).
+This project provided practical experience in using PostgreSQL to analyze retail transaction data and answer business-oriented questions.
 
-By working through real-world analytical questions, I developed a stronger foundation in SQL and gained experience extracting actionable insights from transactional data. This project represents an important step in my journey toward becoming a data analyst and building industry-relevant analytical skills.
+By applying aggregation, filtering, CTEs, subqueries, and window functions, I developed a better understanding of how SQL can be used to transform raw transactional data into useful analytical information.
 
-## Special Note
-
- You may notice that some queries use a mix of uppercase and lowercase SQL keywords. While the formatting may not always be consistent, all queries were written and tested as part of my hands-on practice and learning process.
-
-If you find any mistakes, bugs, or opportunities for improvement, please feel free to contact me or open an issue. Constructive feedback is always appreciated and helps me continue growing as a data analyst.
-
-Thank you for checking out my project!
+The project strengthened my SQL problem-solving skills and provided hands-on experience with data exploration, customer analysis, and sales performance analysis.
 
 ## Acknowledgments
 
-Special thanks to ([Najir H.](https://github.com/najirh)) for providing the retail sales dataset and practice questions that inspired this project. All SQL solutions, analysis, documentation, and project implementation in this repository were completed independently as part of my learning journey.
+Special thanks to [Najir H.](https://github.com/najirh) for providing the retail sales dataset and practice questions that inspired this project.
 
+The SQL solutions, analysis, documentation, and project implementation are presented as my independent learning work.
 
+## Author
+
+**Gopimohan Mukherjee**
+
+GitHub: [YOUR_GITHUB_PROFILE](https://github.com/YOUR_USERNAME)
